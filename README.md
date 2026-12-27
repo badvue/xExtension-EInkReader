@@ -1,6 +1,6 @@
 # E-Ink Reader for FreshRSS
 
-A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink web browsers, including the Kindle browser, a simple reading interface. It is server-rendered and needs no JavaScript.
+A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink web browsers, including the Kindle browser, a simple reading interface. It is server-rendered and works without JavaScript; an optional small script adds book-like page turns.
 
 ## Features
 
@@ -11,7 +11,8 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Previous and next article, star, and labels
 - Tap a publication name to see its articles
 - Fetch new articles, subscribe and unsubscribe
-- Settings for text size, articles per page, spacing, images, mark-on-open, default order and theme (auto, light or dark; auto follows the device where the browser reports it)
+- Read articles as pages (tap or swipe to turn) or as a scrolling page
+- Settings for text size, articles per page, spacing, images, mark-on-open, default order, reading mode and theme (auto, light or dark; auto follows the device where the browser reports it)
 
 ## Screenshots
 
@@ -44,6 +45,10 @@ clean interface designed for Kindle and other e-ink browsers.
 2. As an admin, enable **E-Ink Reader** under Settings → Extensions.
 3. On the e-reader, open your FreshRSS address with `?c=eink` added, for example `https://example.com/i/?c=eink`. Sign in and bookmark it.
 
+## Reading in pages
+
+Tap the right side of the screen for the next page and the left third for the previous one. Tap near the top, or **Menu**, for the buttons and labels. Choose **Scroll** under Settings to turn this off.
+
 ## Notes
 
 - A list holds up to 500 articles.
@@ -57,7 +62,7 @@ This extension has **not been independently security audited**. It relies on Fre
 
 ## Compatibility
 
-Works on a real Kindle browser. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
+Earlier versions work on a real Kindle browser; page mode has not yet been tried on one. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
 
 ## Credits and licence
 
