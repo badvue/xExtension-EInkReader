@@ -62,7 +62,7 @@ This extension has **not been independently security audited**. It relies on Fre
 
 ## Compatibility
 
-Earlier versions work on a real Kindle browser; page mode has not yet been tried on one. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
+Tested on a Kindle Paperwhite (2024) browser. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
 
 ## Credits and licence
 
