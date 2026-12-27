@@ -26,6 +26,10 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Unsubscribing removes the feed and its articles from FreshRSS.
 - If signing in gives a 403 error, clear the browser's cookies and try again.
 
+## Security
+
+This extension has **not been independently security audited**. It relies on FreshRSS for login and protection of form submissions, so keep FreshRSS updated and serve it over HTTPS. Images in articles load from their original sites; turn them off in Settings to avoid that.
+
 ## Compatibility
 
 Works on a real Kindle browser. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
