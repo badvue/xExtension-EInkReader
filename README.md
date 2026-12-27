@@ -1,0 +1,39 @@
+# E-Ink Reader for FreshRSS
+
+A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink web browsers, including the Kindle browser, a simple reading interface. It is server-rendered and needs no JavaScript.
+
+## Features
+
+- Home screen: Posted today, Unread, Starred, Search, Feeds, Settings and labels
+- Article lists by category, feed or label
+- Sort by newest, oldest, publication A–Z or Z–A
+- Mark one article, a page or a whole list as read; your place in the list is kept
+- Previous and next article, star, and labels
+- Tap a publication name to see its articles
+- Fetch new articles, subscribe and unsubscribe
+- Settings for text size, articles per page, spacing, images, mark-on-open, default order and dark mode
+
+## Install
+
+1. Put this folder in FreshRSS's `extensions/` directory, named `xExtension-EInkReader`.
+2. As an admin, enable **E-Ink Reader** under Settings → Extensions.
+3. On the e-reader, open your FreshRSS address with `?c=eink` added, for example `https://example.com/i/?c=eink`. Sign in and bookmark it.
+
+## Notes
+
+- A list holds up to 500 articles.
+- **Fetch new** refreshes up to 20 feeds at a time.
+- Unsubscribing removes the feed and its articles from FreshRSS.
+- If signing in gives a 403 error, clear the browser's cookies and try again.
+
+## Compatibility
+
+Works on a real Kindle browser. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
+
+## Credits and licence
+
+Maintained by Samuel Fehling. The code was written by Claude, an AI model made by Anthropic, at his direction.
+
+Licensed under the [GNU AGPL-3.0](LICENSE).
+
+This project is not affiliated with or endorsed by Amazon or the FreshRSS project. Kindle is a trademark of Amazon.
