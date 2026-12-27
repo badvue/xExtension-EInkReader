@@ -11,7 +11,7 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Previous and next article, star, and labels
 - Tap a publication name to see its articles
 - Fetch new articles, subscribe and unsubscribe
-- Settings for text size, articles per page, spacing, images, mark-on-open, default order and dark mode
+- Settings for text size, articles per page, spacing, images, mark-on-open, default order and theme (auto, light or dark; auto follows the device where the browser reports it)
 
 ## Install
 
