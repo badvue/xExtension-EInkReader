@@ -13,6 +13,31 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Fetch new articles, subscribe and unsubscribe
 - Settings for text size, articles per page, spacing, images, mark-on-open, default order and theme (auto, light or dark; auto follows the device where the browser reports it)
 
+## Screenshots
+
+Read your FreshRSS feeds on an e-ink screen with a
+clean interface designed for Kindle and other e-ink browsers.
+
+### Home
+*Home screen gives quick access to unread articles, starred items, feeds and search.*
+
+![Home screen](assets/Home.png)
+
+### Article List
+*Article list lets you browse feeds and find something to read.*
+
+![Article list](assets/Article-List.png)
+
+### Reading View
+*Reading view is a distraction-free reading with article navigation.*
+
+![Reading view](assets/Article.png)
+
+### Settings
+*Settings lets you customize the reading experience.*
+
+![Settings](assets/Settings.png)
+
 ## Install
 
 1. Put this folder in FreshRSS's `extensions/` directory, named `xExtension-EInkReader`.
