@@ -1,0 +1,48 @@
+<?php /** @var FreshExtension_EInkView $this */
+include __DIR__ . '/_top.phtml';
+['f' => $f, 'page' => $page, 'pages' => $pages, 'total' => $total] = $this->d;
+?>
+<div class="bar">
+	<a class="btn" href="<?= $this->url('index') ?>">Home</a>
+	<?= $this->themeButton() ?>
+	<?php if (in_array($f['get'][0], ['a', 'c', 'f'], true) && $f['q'] === '') { ?>
+	<a class="btn" href="<?= $this->url('list', ['show' => $f['show'] === 'all' ? 'unread' : 'all', 'fresh' => 1] + $f) ?>"><?= $f['show'] === 'all' ? 'Unread only' : 'Show all' ?></a>
+	<?php } ?>
+	<?php $sorts = ['new' => ['Newest', 'old'], 'old' => ['Oldest', 'az'], 'az' => ['A–Z', 'za'], 'za' => ['Z–A', 'new']]; ?>
+	<a class="btn" href="<?= $this->url('list', ['sort' => $sorts[$f['sort']][1], 'fresh' => 1] + $f) ?>">Sort: <?= $sorts[$f['sort']][0] ?></a>
+	<a class="btn" href="<?= $this->url('list', $f + ['fresh' => 1]) ?>">Refresh</a>
+</div>
+<h1><?= $this->d['heading'] ?></h1>
+<div class="meta"><?= $total ?> articles · page <?= $page ?> of <?= $pages ?></div>
+<?php if ($total === 0) { ?><p>Nothing to read here.</p><?php } ?>
+<ul>
+<?php foreach ($this->d['items'] as $item) { ?>
+	<li id="e<?= $item->id() ?>" class="<?= $item->isRead() ? 'read' : 'unread' ?>">
+		<div class="row">
+			<div>
+				<a class="title" href="<?= $this->url('article', $f + ['id' => $item->id()]) ?>"><?= $item->title() ?></a>
+				<div class="meta"><?= $item->isFavorite() ? '★ ' : '' ?><?= implode(' · ', array_filter([$item->feed()?->name(), implode(', ', $item->authors()), $this->day($item)])) ?></div>
+			</div>
+			<div class="act">
+				<?= $this->form('set', $f + ['p' => $page]) ?><input type="hidden" name="id" value="<?= $item->id() ?>">
+				<button name="do" value="<?= $item->isRead() ? 'unread' : 'read' ?>"><?= $item->isRead() ? 'Mark unread' : 'Mark read' ?></button></form>
+			</div>
+		</div>
+	</li>
+<?php } ?>
+</ul>
+<div class="bar">
+	<?php if ($page > 1) { ?><a class="btn" href="<?= $this->url('list', $f + ['p' => $page - 1]) ?>">Previous page</a><?php } ?>
+	<?php if ($page < $pages) { ?><a class="btn" href="<?= $this->url('list', $f + ['p' => $page + 1]) ?>">Next page</a><?php } ?>
+	<?php if ($total > 0) { ?>
+	<?= $this->form('bulk', $f + ['p' => $page]) ?><button name="do" value="page">Mark page read</button></form>
+	<?php if ($this->d['confirm']) { ?>
+	<p id="all"><strong>Mark all <?= $total ?> articles in this list as read?</strong></p>
+	<?= $this->form('bulk', $f) ?><button class="on" name="do" value="all">Yes, mark all</button></form>
+	<a class="btn" href="<?= $this->url('list', $f + ['p' => $page]) ?>">Cancel</a>
+	<?php } else { ?>
+	<a class="btn" href="<?= $this->url('list', $f + ['p' => $page, 'confirm' => 1], 'all') ?>">Mark all read…</a>
+	<?php } ?>
+	<?php } ?>
+</div>
+</body></html>

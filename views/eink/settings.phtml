@@ -1,0 +1,19 @@
+<?php /** @var FreshExtension_EInkView $this */
+include __DIR__ . '/_top.phtml';
+$titles = ['size' => 'Text size', 'per' => 'Articles per page', 'layout' => 'Spacing', 'onopen' => 'Mark read when opened', 'theme' => 'Colours', 'sort' => 'Default order', 'images' => 'Show images', 'mode' => 'Reading articles'];
+$names = ['18' => 'Small', '21' => 'Medium', '25' => 'Large', '29' => 'Extra large', 'new' => 'Newest first', 'old' => 'Oldest first', 'az' => 'Publication A–Z', 'za' => 'Publication Z–A'];
+?>
+<div class="bar"><a class="btn" href="<?= $this->url('index') ?>">Home</a>
+	<?= $this->themeButton() ?></div>
+<h1>Settings</h1>
+<?php if ($this->d['saved']) { ?><p><strong>Saved.</strong></p><?php } ?>
+<?= $this->form('settings') ?>
+<?php foreach ($this->d['choices'] as $key => $options) { ?>
+	<h2><?= $titles[$key] ?></h2>
+	<?php foreach ($options as $o) { ?>
+	<label class="opt"><input type="radio" name="<?= $key ?>" value="<?= $o ?>"<?= (string)$this->s[$key] === (string)$o ? ' checked' : '' ?>><?= $names[(string)$o] ?? ucfirst((string)$o) ?></label>
+	<?php } ?>
+<?php } ?>
+	<p><button>Save settings</button></p>
+</form>
+</body></html>

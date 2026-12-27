@@ -1,0 +1,73 @@
+<?php /** @var FreshExtension_EInkView $this */
+$dark = $this->s['theme'] === 'dark';
+$fg = $dark ? '#fff' : '#000';
+$bg = $dark ? '#000' : '#fff';
+$pad = $this->s['layout'] === 'compact' ? 8 : 16;
+?>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Ink Reader</title>
+<style>
+html { background: <?= $bg ?>; }
+body { margin: 0 auto; max-width: 40em; padding: 0 18px 48px; background: <?= $bg ?>; color: <?= $fg ?>; font: <?= (int)$this->s['size'] ?>px/1.55 Georgia, serif; word-wrap: break-word; }
+a { color: <?= $fg ?>; }
+h1 { font-size: 1.45em; line-height: 1.2; margin: 20px 0 8px; }
+h2 { font-size: 1.1em; margin: 26px 0 8px; border-bottom: 2px solid <?= $fg ?>; }
+.bar { padding: 10px 0 4px; border-bottom: 4px double <?= $fg ?>; }
+a.btn, button { display: inline-block; margin: 0 6px 6px 0; font: bold 16px/20px Helvetica, Arial, sans-serif; padding: 11px 14px; border: 2px solid <?= $fg ?>; border-radius: 22px; background: <?= $bg ?>; color: <?= $fg ?>; text-decoration: none; -webkit-appearance: none; }
+a.on, button.on { background: <?= $fg ?>; color: <?= $bg ?>; }
+input[type=text], input[type=url] { font-size: 18px; padding: 10px; border: 2px solid <?= $fg ?>; background: <?= $bg ?>; color: <?= $fg ?>; max-width: 100%; margin: 0 6px 8px 0; }
+form { display: inline; margin: 0; }
+label.opt { display: inline-block; margin: 0 8px 8px 0; padding: 10px 14px 10px 10px; border: 2px solid <?= $fg ?>; border-radius: 22px; font: bold 17px/22px Helvetica, Arial, sans-serif; }
+label.opt input { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: middle; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-bottom: 1px solid #888; padding: <?= $pad ?>px 0 <?= $pad - 6 ?>px; }
+a.title { display: block; font-size: 1.1em; line-height: 1.3; text-decoration: none; }
+li.unread { border-left: 6px solid <?= $fg ?>; padding-left: 12px; }
+li.unread a.title { font-weight: bold; }
+li.read { font-style: italic; }
+.meta { font: normal 15px/1.5 Helvetica, Arial, sans-serif; margin-top: 4px; }
+.row { display: table; width: 100%; }
+.row .meta, .row .act { display: table-cell; vertical-align: middle; }
+.act { text-align: right; width: 165px; white-space: nowrap; }
+.menu a { display: block; padding: <?= $pad ?>px 0; border-bottom: 1px solid #888; text-decoration: none; }
+.menu span { float: right; font: bold 16px Helvetica, Arial, sans-serif; }
+.body { line-height: 1.65; border-top: 1px solid <?= $fg ?>; margin-top: 14px; }
+blockquote { margin: 0; padding-left: 16px; border-left: 3px solid <?= $fg ?>; }
+img, video { max-width: 100%; height: auto; }
+iframe { display: none; }
+pre { white-space: pre-wrap; font-size: .8em; }
+table { max-width: 100%; }
+<?php if ($this->s['theme'] === 'auto') { ?>
+@media (prefers-color-scheme: dark) {
+html, body { background: #000; color: #fff; }
+a { color: #fff; }
+h2, .bar, .body, blockquote, li.unread, .menu a, label.opt { border-color: #fff; }
+.menu a { border-color: #888; }
+a.btn, button, input[type=text], input[type=url] { background: #000; color: #fff; border-color: #fff; }
+a.on, button.on { background: #fff; color: #000; }
+}
+<?php } ?>
+html.paged body { padding-top: 8px; padding-bottom: 0; }
+html.paged, html.paged body { overflow: hidden; }
+html.paged #topbar, html.paged #tools { display: none; }
+html.paged #view { overflow: hidden; }
+html.paged #flow { overflow: hidden; padding-bottom: 8px; }
+html.paged h1 { margin-top: 4px; }
+html.paged #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px 0; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
+html.paged #menu { float: left; padding: 7px 14px; }
+html.paged #count { display: inline-block; line-height: 44px; }
+html.open, html.open body { overflow: auto; }
+html.open body { padding-bottom: 80px; }
+html.open #view { display: none; }
+html.open #tools { display: block; }
+html.open #foot { background: <?= $bg ?>; }
+<?php if ($this->s['theme'] === 'auto') { ?>
+@media (prefers-color-scheme: dark) { html.open #foot { background: #000; } }
+<?php } ?>
+</style>
+</head>
+<body>

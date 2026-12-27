@@ -1,0 +1,10 @@
+<?php /** @var FreshExtension_EInkView $this */ include __DIR__ . '/_top.phtml'; ?>
+<div class="bar"><a class="btn" href="<?= $this->url('index') ?>">Home</a>
+	<?= $this->themeButton() ?></div>
+<h1>Search</h1>
+<form method="get" action="./">
+	<input type="hidden" name="c" value="eink"><input type="hidden" name="a" value="list"><input type="hidden" name="fresh" value="1">
+	<input type="text" name="q">
+	<button>Search</button>
+</form>
+</body></html>

@@ -1,0 +1,39 @@
+<?php /** @var FreshExtension_EInkView $this */
+include __DIR__ . '/_top.phtml';
+['f' => $f, 'entry' => $entry, 'pos' => $pos, 'prev' => $prev, 'next' => $next] = $this->d;
+$toggles = $this->form('set', $f) . '<input type="hidden" name="id" value="' . $entry->id() . '"><input type="hidden" name="back" value="article">'
+	. '<button name="do" value="' . ($entry->isRead() ? 'unread">Mark unread' : 'read">Mark read') . '</button>'
+	. '<button name="do" value="' . ($entry->isFavorite() ? 'unstar">★ Starred' : 'star">☆ Star') . '</button></form>';
+$back = '<a class="btn" href="' . $this->url('list', $f + ['p' => $this->d['page']], 'e' . $entry->id()) . '">← Article list</a>';
+$forward = $next === '' ? '' : '<a class="btn" href="' . $this->url('article', $f + ['id' => $next]) . '">Next article ›</a>';
+?>
+<div class="bar" id="topbar"><?= $back . $forward . $toggles ?><div class="meta"><?= $pos ?></div></div>
+<div id="reader" data-id="<?= $entry->id() ?>">
+<div id="view"><div id="flow">
+<h1><?= $entry->title() ?></h1>
+<?php $source = $entry->feed() === null ? '' : '<a href="' . $this->url('list', ['get' => 'f_' . $entry->feedId(), 'show' => 'all', 'fresh' => 1]) . '"><strong>' . $entry->feed()->name() . '</strong></a>'; ?>
+<div class="meta"><?= implode(' · ', array_filter([implode(', ', $entry->authors()), $source, $this->day($entry)])) ?></div>
+<div class="body"><?= $this->body($entry) ?></div>
+</div></div>
+<div id="tools">
+<div class="bar">
+	<?= $back ?>
+	<?php if ($prev !== '') { ?><a class="btn" href="<?= $this->url('article', $f + ['id' => $prev]) ?>">‹ Previous article</a><?php } ?>
+	<?= $forward . $toggles . $this->themeButton() ?>
+</div>
+<h2 id="labels">Labels</h2>
+<?= $this->form('set', $f) ?><input type="hidden" name="id" value="<?= $entry->id() ?>"><input type="hidden" name="back" value="article">
+<?php foreach ($this->d['labels'] as $label) { ?>
+	<button class="<?= $label['checked'] ? 'on' : '' ?>" name="do" value="<?= $label['checked'] ? 'remove_' : 'add_' ?><?= $label['id'] ?>"><?= $label['checked'] ? '✓ ' : '' ?><?= $label['name'] ?></button>
+<?php } ?>
+</form>
+<?= $this->form('set', $f) ?><input type="hidden" name="id" value="<?= $entry->id() ?>"><input type="hidden" name="back" value="article">
+	<input type="text" name="name" placeholder="New label"><button name="do" value="newlabel">Add label</button>
+</form>
+</div>
+</div>
+<?php if ($this->s['mode'] === 'pages') { ?>
+<div id="foot" style="display: none"><button type="button" id="menu">Menu</button> <span id="count"></span></div>
+<script src="<?= htmlspecialchars($this->script(), ENT_COMPAT, 'UTF-8', false) ?>"></script>
+<?php } ?>
+</body></html>

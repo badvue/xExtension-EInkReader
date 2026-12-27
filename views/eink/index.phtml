@@ -1,0 +1,18 @@
+<?php /** @var FreshExtension_EInkView $this */ include __DIR__ . '/_top.phtml'; ?>
+<div class="bar"><?= $this->themeButton() ?></div>
+<h1>Reader</h1>
+<div class="menu">
+	<a href="<?= $this->url('list', ['get' => 'today', 'fresh' => 1]) ?>">Posted today</a>
+	<a href="<?= $this->url('list', ['get' => 'a', 'fresh' => 1]) ?>">Unread</a>
+	<a href="<?= $this->url('list', ['get' => 's', 'fresh' => 1]) ?>">★ Starred</a>
+	<a href="<?= $this->url('search') ?>">Search</a>
+	<a href="<?= $this->url('feeds') ?>">Feeds</a>
+	<a href="<?= $this->url('settings') ?>">Settings</a>
+<?php if ($this->d['labels'] !== []) { ?>
+	<h2>Labels</h2>
+	<?php foreach ($this->d['labels'] as $label) { ?>
+	<a href="<?= $this->url('list', ['get' => 'l_' . $label->id(), 'fresh' => 1]) ?>"><?= $label->name() ?></a>
+	<?php } ?>
+<?php } ?>
+</div>
+</body></html>

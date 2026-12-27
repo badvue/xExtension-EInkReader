@@ -1,0 +1,41 @@
+<?php /** @var FreshExtension_EInkView $this */ include __DIR__ . '/_top.phtml'; ?>
+<div class="bar">
+	<a class="btn" href="<?= $this->url('index') ?>">Home</a>
+	<?= $this->themeButton() ?>
+	<?= $this->form('manage') ?><button name="do" value="refresh">Fetch new</button></form>
+	<a class="btn" href="<?= $this->url('feeds', ['edit' => $this->d['edit'] ? '' : 1]) ?>"><?= $this->d['edit'] ? 'Done' : 'Edit feeds' ?></a>
+</div>
+<h1>Feeds</h1>
+<?php if ($this->d['msg'] !== '') { ?><p><strong><?= htmlspecialchars($this->d['msg'], ENT_COMPAT, 'UTF-8') ?></strong></p><?php } ?>
+<?php foreach ($this->d['cats'] as $cat) { ?>
+	<div class="menu"><h2><?= $cat->name() ?></h2>
+	<a href="<?= $this->url('list', ['get' => 'c_' . $cat->id(), 'fresh' => 1]) ?>"><span><?= $cat->nbNotRead() ?></span><strong>Whole category</strong></a></div>
+	<ul>
+	<?php foreach ($cat->feeds() as $feed) { ?>
+		<li id="f<?= $feed->id() ?>"><div class="row">
+			<div><a class="title" href="<?= $this->url('list', ['get' => 'f_' . $feed->id(), 'fresh' => 1]) ?>"><?= $feed->name() ?></a></div>
+			<div class="act">
+			<?php if (!$this->d['edit']) { ?>
+				<strong><?= $feed->nbNotRead() ?></strong>
+			<?php } elseif ($this->d['confirm'] === $feed->id()) { ?>
+				<?= $this->form('manage') ?><input type="hidden" name="feed" value="<?= $feed->id() ?>"><button class="on" name="do" value="delete">Yes, delete</button></form>
+				<a class="btn" href="<?= $this->url('feeds', ['edit' => 1], 'f' . $feed->id()) ?>">Cancel</a>
+			<?php } else { ?>
+				<a class="btn" href="<?= $this->url('feeds', ['edit' => 1, 'confirm' => $feed->id()], 'f' . $feed->id()) ?>">Unsubscribe</a>
+			<?php } ?>
+			</div>
+		</div></li>
+	<?php } ?>
+	</ul>
+<?php } ?>
+<?php if ($this->d['edit']) { ?>
+<h2>Subscribe</h2>
+<?= $this->form('manage') ?>
+	<input type="url" name="url" placeholder="Feed or site address">
+	<p>Category:<br><?php $first = true; foreach ($this->d['cats'] as $cat) { ?>
+	<label class="opt"><input type="radio" name="cat" value="<?= $cat->id() ?>"<?= $first ? ' checked' : '' ?>><?= $cat->name() ?></label>
+	<?php $first = false; } ?></p>
+	<button name="do" value="add">Subscribe</button>
+</form>
+<?php } ?>
+</body></html>
