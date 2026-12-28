@@ -29,6 +29,11 @@ final class FreshExtension_EInkView extends FreshRSS_View {
 			preg_match('#\salt="([^"]+)"#i', $m[0], $alt) === 1 ? '<em>[Image: ' . $alt[1] . ']</em>' : '', $html) ?? $html;
 	}
 
+	public function minutes(FreshRSS_Entry $entry): string {
+		$text = trim(html_entity_decode(strip_tags($entry->content(false)), ENT_QUOTES, 'UTF-8'));
+		return max(1, (int)ceil(count(preg_split('/\s+/u', $text) ?: []) / 220)) . ' min';
+	}
+
 	public function script(): string {
 		return (string)Minz_ExtensionManager::findExtension('E-Ink Reader')?->getFileUrl('pages.js');
 	}
@@ -59,7 +64,7 @@ final class FreshExtension_EInkView extends FreshRSS_View {
 /** Server-rendered reader for e-ink browsers: ?c=eink */
 final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 	private const MAX = 500;
-	private const DEFAULTS = ['size' => 21, 'per' => 12, 'layout' => 'roomy', 'onopen' => 'yes', 'theme' => 'auto', 'sort' => 'new', 'images' => 'yes', 'mode' => 'pages'];
+	private const DEFAULTS = ['size' => 21, 'per' => 12, 'layout' => 'roomy', 'onopen' => 'yes', 'theme' => 'auto', 'sort' => 'new', 'images' => 'yes', 'mode' => 'pages', 'font' => 'serif'];
 	private const MESSAGES = [
 		'refreshed' => 'Refresh finished.', 'added' => 'Feed added.', 'deleted' => 'Unsubscribed.',
 		'notdeleted' => 'Could not unsubscribe.',
@@ -67,7 +72,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 	];
 	private const CHOICES = [
 		'size' => [18, 21, 25, 29], 'per' => [8, 12, 20], 'layout' => ['roomy', 'compact'],
-		'onopen' => ['yes', 'no'], 'theme' => ['auto', 'light', 'dark'], 'sort' => ['new', 'old', 'az', 'za'], 'images' => ['yes', 'no'], 'mode' => ['pages', 'scroll'],
+		'onopen' => ['yes', 'no'], 'theme' => ['auto', 'light', 'dark'], 'sort' => ['new', 'old', 'az', 'za'], 'images' => ['yes', 'no'], 'mode' => ['pages', 'scroll'], 'font' => ['serif', 'sans'],
 	];
 	/** @var FreshExtension_EInkView */
 	protected $view;
@@ -119,7 +124,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 		$get = $f['get'];
 		$type = $get[0];
 		$state = $f['show'] === 'all' ? FreshRSS_Entry::STATE_ALL : FreshRSS_Entry::STATE_NOT_READ;
-		$search = $f['q'] === '' ? '' : htmlspecialchars($f['q'], ENT_COMPAT, 'UTF-8');
+		$search = $f['q'];	// Unescaped, as FreshRSS's own screens pass it
 		if ($f['q'] !== '') {
 			$state = FreshRSS_Entry::STATE_ALL;
 		}
