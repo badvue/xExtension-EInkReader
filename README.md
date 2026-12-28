@@ -12,7 +12,9 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Tap a publication name to see its articles
 - Fetch new articles, subscribe and unsubscribe
 - Read articles as pages (tap or swipe to turn) or as a scrolling page
-- Settings for text size, articles per page, spacing, images, mark-on-open, default order, reading mode and theme (auto, light or dark; auto follows the device where the browser reports it)
+- Estimated reading time in lists, and the publication and title at the foot of each page
+- Search, including quoted phrases
+- Settings for text size, articles per page, spacing, images, mark-on-open, default order, reading mode, serif or sans serif font and theme (auto, light or dark; auto follows the device where the browser reports it)
 
 ## Screenshots
 
@@ -62,7 +64,7 @@ This extension has **not been independently security audited**. It relies on Fre
 
 ## Compatibility
 
-Tested on a Kindle Paperwhite (2024) browser. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
+Version 2.6.0 worked on a real Kindle browser, including page mode, and in a regular web browser; the changes since then have not yet been tried on a Kindle. Also tested with FreshRSS 1.31.2-dev, PHP 8.3 and SQLite, using simulated browser requests and screenshots.
 
 ## Credits and licence
 
