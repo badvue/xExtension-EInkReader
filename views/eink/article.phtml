@@ -33,7 +33,7 @@ $forward = $next === '' ? '' : '<a class="btn" href="' . $this->url('article', $
 </div>
 </div>
 <?php if ($this->s['mode'] === 'pages') { ?>
-<div id="foot" style="display: none"><button type="button" id="menu">Menu</button> <span id="count"></span></div>
+<div id="foot"><button type="button" id="menu">Menu</button> <span id="count"></span> <span id="running"><?= implode(' · ', array_filter([$entry->feed()?->name(), $entry->title()])) ?></span></div>
 <script src="<?= htmlspecialchars($this->script(), ENT_COMPAT, 'UTF-8', false) ?>"></script>
 <?php } ?>
 </body></html>

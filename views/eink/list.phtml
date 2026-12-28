@@ -21,7 +21,7 @@ include __DIR__ . '/_top.phtml';
 		<div class="row">
 			<div>
 				<a class="title" href="<?= $this->url('article', $f + ['id' => $item->id()]) ?>"><?= $item->title() ?></a>
-				<div class="meta"><?= $item->isFavorite() ? '★ ' : '' ?><?= implode(' · ', array_filter([$item->feed()?->name(), implode(', ', $item->authors()), $this->day($item)])) ?></div>
+				<div class="meta"><?= $item->isFavorite() ? '★ ' : '' ?><?= implode(' · ', array_filter([$item->feed()?->name(), implode(', ', $item->authors()), $this->day($item), $this->minutes($item)])) ?></div>
 			</div>
 			<div class="act">
 				<?= $this->form('set', $f + ['p' => $page]) ?><input type="hidden" name="id" value="<?= $item->id() ?>">
@@ -32,8 +32,8 @@ include __DIR__ . '/_top.phtml';
 <?php } ?>
 </ul>
 <div class="bar">
-	<?php if ($page > 1) { ?><a class="btn" href="<?= $this->url('list', $f + ['p' => $page - 1]) ?>">Previous page</a><?php } ?>
-	<?php if ($page < $pages) { ?><a class="btn" href="<?= $this->url('list', $f + ['p' => $page + 1]) ?>">Next page</a><?php } ?>
+	<?php if ($page > 1) { ?><a class="btn" id="prevbatch" href="<?= $this->url('list', $f + ['p' => $page - 1]) ?>">Previous page</a><?php } ?>
+	<?php if ($page < $pages) { ?><a class="btn" id="nextbatch" href="<?= $this->url('list', $f + ['p' => $page + 1]) ?>">Next page</a><?php } ?>
 	<?php if ($total > 0) { ?>
 	<?= $this->form('bulk', $f + ['p' => $page]) ?><button name="do" value="page">Mark page read</button></form>
 	<?php if ($this->d['confirm']) { ?>

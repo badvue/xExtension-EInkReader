@@ -12,7 +12,7 @@ $pad = $this->s['layout'] === 'compact' ? 8 : 16;
 <title>E-Ink Reader</title>
 <style>
 html { background: <?= $bg ?>; }
-body { margin: 0 auto; max-width: 40em; padding: 0 18px 48px; background: <?= $bg ?>; color: <?= $fg ?>; font: <?= (int)$this->s['size'] ?>px/1.55 Georgia, serif; word-wrap: break-word; }
+body { margin: 0 auto; max-width: 40em; padding: 0 18px 48px; background: <?= $bg ?>; color: <?= $fg ?>; font: <?= (int)$this->s['size'] ?>px/1.55 <?= $this->s['font'] === 'sans' ? 'Helvetica, Arial, sans-serif' : 'Georgia, serif' ?>; word-wrap: break-word; }
 a { color: <?= $fg ?>; }
 h1 { font-size: 1.45em; line-height: 1.2; margin: 20px 0 8px; }
 h2 { font-size: 1.1em; margin: 26px 0 8px; border-bottom: 2px solid <?= $fg ?>; }
@@ -57,9 +57,11 @@ html.paged #topbar, html.paged #tools { display: none; }
 html.paged #view { overflow: hidden; }
 html.paged #flow { overflow: hidden; padding-bottom: 8px; }
 html.paged h1 { margin-top: 4px; }
-html.paged #foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px 0; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
-html.paged #menu { float: left; padding: 7px 14px; }
-html.paged #count { display: inline-block; line-height: 44px; }
+#foot { display: none; }
+html.paged #foot { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
+html.paged #menu { float: left; margin: 0; padding: 7px 14px; height: 38px; box-sizing: border-box; }
+html.paged #count { float: right; line-height: 38px; margin-left: 10px; }
+html.paged #running { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 38px; text-align: center; padding-left: 10px; visibility: hidden; }
 html.open, html.open body { overflow: auto; }
 html.open body { padding-bottom: 80px; }
 html.open #view { display: none; }
