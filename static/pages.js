@@ -7,7 +7,7 @@
 	var view = document.getElementById('view'), flow = document.getElementById('flow');
 	var foot = document.getElementById('foot'), count = document.getElementById('count');
 	var menuButton = document.getElementById('menu'), root = document.documentElement;
-	var key = 'eink_at_' + reader.getAttribute('data-id');
+		var key = 'eink_at_' + reader.getAttribute('data-id');
 	var starts = [0], ends = [0], page = 0, height = 0, menu = false, touch = null, swiped = 0;
 
 	/* Top and bottom of every line of text, picture and control, relative to the article */
@@ -47,7 +47,7 @@
 			do {	/* Pull the break up until it cuts through nothing */
 				moved = false;
 				for (i = 0; i < list.length && end < total; i++) {
-					if (list[i][0] < end && list[i][1] > end && list[i][0] > start) { end = list[i][0]; moved = true; }
+					if (list[i][0] < end && list[i][1] > end + 2 && list[i][0] > start) { end = list[i][0]; moved = true; }
 				}
 			} while (moved);
 			starts.push(start);
@@ -62,14 +62,11 @@
 	function show() {
 		view.style.height = (ends[page] - starts[page]) + 'px';
 		flow.style.marginTop = -starts[page] + 'px';
-		count.textContent = menu ? '' : 'Page ' + (page + 1) + ' of ' + starts.length;
+		count.textContent = menu ? '' : (page + 1) + ' of ' + starts.length;
+		/* The first page already shows the headline */
+		document.getElementById('running').style.visibility = page > 0 && !menu ? 'visible' : 'hidden';
+		view.scrollTop = 0;
 		window.scrollTo(0, 0);
-	}
-
-	function turn(step) {
-		var next = page + step;
-		if (next >= starts.length) { toggleMenu(); return; }	/* Past the end: offer the buttons */
-		if (next >= 0) { page = next; show(); }
 	}
 
 	function toggleMenu() {
@@ -77,6 +74,12 @@
 		root.className = menu ? 'paged open' : 'paged';
 		menuButton.textContent = menu ? 'Back to reading' : 'Menu';
 		show();
+	}
+
+	function turn(step) {
+		var next = page + step;
+		if (next >= starts.length) { toggleMenu(); return; }	/* Past the end: offer the buttons */
+		if (next >= 0) { page = next; show(); }
 	}
 
 	/* Links and buttons keep working; anywhere else turns the page */
@@ -89,6 +92,7 @@
 	}
 
 	menuButton.onclick = toggleMenu;
+	view.onscroll = function () { view.scrollTop = 0; };
 	document.addEventListener('click', function (e) {
 		if (menu || isControl(e.target) || new Date().getTime() - swiped < 500) { return; }
 		if (e.clientY < window.innerHeight * 0.15) { toggleMenu(); return; }
@@ -115,7 +119,6 @@
 
 	try {
 		root.className = 'paged';
-		foot.style.display = 'block';
 		try {
 			starts = [Number(sessionStorage.getItem(key)) || 0];
 			sessionStorage.removeItem(key);
@@ -127,7 +130,6 @@
 		for (var i = 0; i < images.length; i++) { images[i].addEventListener('load', paginate); }
 	} catch (e) {
 		root.className = '';
-		foot.style.display = 'none';
 		view.style.height = '';
 		flow.style.marginTop = '';
 	}
