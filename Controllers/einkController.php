@@ -12,6 +12,11 @@ final class FreshExtension_EInkView extends FreshRSS_View {
 		return substr(hash_hmac('sha256', $id, FreshRSS_Auth::csrfToken()), 0, 16);
 	}
 
+	/** In Pages mode the screen decides how many rows you see, so articles load in larger batches */
+	public function perPage(): int {
+		return $this->s['mode'] === 'pages' ? 40 : (int)$this->s['per'];
+	}
+
 	public function day(FreshRSS_Entry $entry): string {
 		$time = (int)$entry->date(true);
 		return date(date('Y', $time) === date('Y') ? 'j M' : 'j M Y', $time);
@@ -34,14 +39,18 @@ final class FreshExtension_EInkView extends FreshRSS_View {
 		return max(1, (int)ceil(count(preg_split('/\s+/u', $text) ?: []) / 220)) . ' min';
 	}
 
-	public function script(): string {
-		return (string)Minz_ExtensionManager::findExtension('E-Ink Reader')?->getFileUrl('pages.js');
+	public function script(string $file = 'pages.js'): string {
+		return (string)Minz_ExtensionManager::findExtension('E-Ink Reader')?->getFileUrl($file);
 	}
 
 	/** @param array<string,string|int> $p */
 	public function url(string $a, array $p = [], string $anchor = ''): string {
 		if ($a === 'article') {
 			$p['k'] = self::openKey((string)($p['id'] ?? ''));
+		}
+		// In Pages mode the fragment must match no element, or the browser scrolls on top of the paging
+		if ($anchor !== '' && $this->s['mode'] === 'pages') {
+			$anchor = 'to-' . $anchor;
 		}
 		return Minz_Url::display(['c' => 'eink', 'a' => $a, 'params' => array_filter($p, static fn($v) => $v !== '')]) . ($anchor === '' ? '' : '#' . $anchor);
 	}
@@ -102,9 +111,11 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 	private function filter(): array {
 		$get = $this->text('get');
 		$sort = $this->text('sort');
+		$show = $this->text('show');
 		return [
 			'get' => preg_match('/^(a|s|today|[cfl]_\d+)$/', $get) === 1 ? $get : 'a',
-			'show' => $this->text('show') === 'all' ? 'all' : 'unread',
+			// "Posted today" starts with everything; other lists start with unread
+			'show' => $show === 'all' || ($get === 'today' && $show !== 'unread') ? 'all' : 'unread',
 			'sort' => in_array($sort, ['new', 'old', 'az', 'za'], true) ? $sort : (string)$this->view->s['sort'],
 			'q' => $this->text('q'),
 		];
@@ -130,7 +141,6 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 		}
 		if ($get === 'today') {	// Published since midnight, read or not
 			$type = 'a';
-			$state = FreshRSS_Entry::STATE_ALL;
 			$search = trim($search . ' pubdate:' . date('Y-m-d') . '/');
 		} elseif ($get === 's') {
 			$type = 'A';
@@ -160,6 +170,18 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 
 	public function indexAction(): void {
 		$this->view->d['labels'] = FreshRSS_Factory::createTagDao()->listTags();
+		$today = new FreshRSS_BooleanSearch('pubdate:' . date('Y-m-d') . '/');
+		$this->view->d['counts'] = [
+			'today' => $this->count('a', FreshRSS_Entry::STATE_ALL, $today),
+			'todayUnread' => $this->count('a', FreshRSS_Entry::STATE_NOT_READ, $today),
+			'unread' => $this->count('a', FreshRSS_Entry::STATE_NOT_READ),
+			'starred' => $this->count('A', FreshRSS_Entry::STATE_FAVORITE),
+		];
+	}
+
+	/** How many articles a home screen entry will list */
+	private function count(string $type, int $state, ?FreshRSS_BooleanSearch $search = null): int {
+		return count(FreshRSS_Factory::createEntryDao()->listIdsWhere($type, 0, $state, $search, limit: 100000) ?? []);
 	}
 
 	public function searchAction(): void {
@@ -167,7 +189,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 
 	public function listAction(): void {
 		$ids = $this->ids(Minz_Request::paramBoolean('fresh'));
-		$per = (int)$this->view->s['per'];
+		$per = $this->view->perPage();
 		$pages = max(1, (int)ceil(count($ids) / $per));
 		$page = min($pages, max(1, Minz_Request::paramInt('p')));
 		$slice = array_slice($ids, ($page - 1) * $per, $per);
@@ -184,8 +206,12 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 			$f['get'][0] === 'f' => FreshRSS_Factory::createFeedDao()->searchById($id)?->name() ?? 'Feed',
 			$f['get'][0] === 'c' => FreshRSS_Factory::createCategoryDao()->searchById($id)?->name() ?? 'Category',
 			$f['get'][0] === 'l' => FreshRSS_Factory::createTagDao()->searchById($id)?->name() ?? 'Label',
-			default => 'All articles',
+			default => $f['show'] === 'all' ? 'All articles' : 'Unread articles',
 		};
+		$which = $f['show'] === 'all' ? ' – All' : ' – Unread';
+		if ($f['q'] === '' && ($f['get'] === 'today' || $f['get'][0] === 'f' || $f['get'][0] === 'c')) {
+			$heading .= $which;
+		}
 		$this->view->d = [
 			'confirm' => Minz_Request::paramBoolean('confirm'),
 			'f' => $f, 'page' => $page, 'pages' => $pages, 'total' => count($ids), 'heading' => $heading,
@@ -213,7 +239,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 			'f' => $this->filter(), 'entry' => $hooked instanceof FreshRSS_Entry ? $hooked : $entry,
 			'labels' => FreshRSS_Factory::createTagDao()->getTagsForEntry($entry->id()),
 			'pos' => $i === false ? '' : ($i + 1) . ' of ' . count($ids),
-			'page' => $i === false ? 1 : intdiv($i, (int)$this->view->s['per']) + 1,
+			'page' => $i === false ? 1 : intdiv($i, $this->view->perPage()) + 1,
 			'prev' => $i === false ? '' : ($ids[$i - 1] ?? ''),
 			'next' => $i === false ? '' : ($ids[$i + 1] ?? ''),
 		];
@@ -230,8 +256,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 
 	private function requirePost(): void {
 		if (!Minz_Request::isPost()) {
-			Minz_Error::error(405);
-			exit;
+			Minz_Error::error(405);	// Redirects and ends the request
 		}
 	}
 
@@ -273,8 +298,15 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 	public function bulkAction(): void {
 		$this->requirePost();
 		$ids = $this->ids();
-		$per = (int)$this->view->s['per'];
+		$per = $this->view->perPage();
 		$page = max(1, Minz_Request::paramInt('p'));
+		if ($this->text('do') === 'screen') {	// Just the rows on screen
+			$shown = array_values(array_intersect(explode(',', $this->text('ids')), $ids));
+			if ($shown !== []) {
+				FreshRSS_Factory::createEntryDao()->markRead($shown, true);
+			}
+			$this->go('list', $this->filter() + ['p' => $page]);
+		}
 		$onlyPage = $this->text('do') === 'page';
 		$targets = $onlyPage ? array_slice($ids, ($page - 1) * $per, $per) : $ids;
 		if ($targets !== []) {
@@ -329,6 +361,25 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 			$params['keep'] = 1;	// Do not undo a "mark unread"
 		}
 		$this->go($to, $params);
+	}
+
+	/** Text size and font buttons in the article menu */
+	public function textAction(): void {
+		$this->requirePost();
+		$new = $this->view->s;
+		$do = $this->text('do');
+		$sizes = self::CHOICES['size'];
+		$i = array_search((int)$new['size'], $sizes, true);
+		$i = $i === false ? 1 : $i;
+		if ($do === 'smaller' || $do === 'larger') {
+			$new['size'] = $sizes[max(0, min(count($sizes) - 1, $i + ($do === 'larger' ? 1 : -1)))];
+		} elseif (in_array($do, self::CHOICES['font'], true)) {
+			$new['font'] = $do;
+		}
+		$conf = FreshRSS_Context::userConf();
+		$conf->_attribute('eink_reader', $new);
+		$conf->save();
+		$this->go('article', $this->filter() + ['id' => $this->text('id'), 'keep' => 1]);
 	}
 
 	public function settingsAction(): void {
