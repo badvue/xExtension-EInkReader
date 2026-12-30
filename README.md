@@ -23,25 +23,41 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 Read your FreshRSS feeds on an e-ink screen with a
 clean interface designed for Kindle and other e-ink browsers.
 
-### Home
-*Home screen gives quick access to unread articles, starred items, feeds and search.*
+## Screenshots
 
-![Home screen](assets/Home.png)
+Read your FreshRSS feeds on an e-ink screen with a
+clean interface designed for Kindle and other e-ink browsers.
 
-### Article List
-*Article list lets you browse feeds and find something to read.*
-
-![Article list](assets/Article-List.png)
-
-### Reading View
-*Reading view is a distraction-free reading with article navigation.*
-
-![Reading view](assets/Article.png)
-
-### Settings
-*Settings lets you customize the reading experience.*
-
-![Settings](assets/Settings.png)
+<table>
+  <tr>
+    <td align="center">
+      <strong>Home</strong><br><br>
+      <img src="assets/Home.png" width="300" alt="E-Ink Reader home screen">
+      <br><br>
+      <em>Quick access to unread articles, starred items, feeds and search.</em>
+    </td>
+    <td align="center">
+      <strong>Article List</strong><br><br>
+      <img src="assets/Article-List.png" width="300" alt="E-Ink Reader article list">
+      <br><br>
+      <em>Browse feeds and find something to read.</em>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <strong>Reading View</strong><br><br>
+      <img src="assets/Article.png" width="300" alt="E-Ink Reader reading view">
+      <br><br>
+      <em>Distraction-free reading with article navigation.</em>
+    </td>
+    <td align="center">
+      <strong>Settings</strong><br><br>
+      <img src="assets/Settings.png" width="300" alt="E-Ink Reader settings">
+      <br><br>
+      <em>Customize the reading experience.</em>
+    </td>
+  </tr>
+</table>
 
 ## Install
 
