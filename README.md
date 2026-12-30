@@ -23,11 +23,6 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 Read your FreshRSS feeds on an e-ink screen with a
 clean interface designed for Kindle and other e-ink browsers.
 
-## Screenshots
-
-Read your FreshRSS feeds on an e-ink screen with a
-clean interface designed for Kindle and other e-ink browsers.
-
 <table>
   <tr>
     <td align="center">
