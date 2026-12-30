@@ -8,7 +8,7 @@
 	var foot = document.getElementById('foot'), count = document.getElementById('count');
 	var menuButton = document.getElementById('menu'), root = document.documentElement;
 		var key = 'eink_at_' + reader.getAttribute('data-id');
-	var starts = [0], ends = [0], page = 0, height = 0, menu = false, touch = null, swiped = 0;
+	var starts = [0], ends = [0], page = 0, height = 0, menu = false, anchor = null, restyled = false, at = 0, touch = null, swiped = 0;
 
 	/* Top and bottom of every line of text, picture and control, relative to the article */
 	function boxes() {
@@ -33,8 +33,15 @@
 		return list;
 	}
 
+	/* Keep the place in the address, so it survives the reload a Kindle may do after sleeping */
+	function remember() {
+		at = starts[page];
+		try { history.replaceState(null, '', location.pathname + location.search + '#at=' + at); } catch (e) {}
+	}
+
 	function paginate() {
-		var keep = starts[page] || 0, i, start = 0, end, moved, list, total, guard = 0;
+		if (window.innerHeight < 150) { return; }	/* A waking screen can briefly report no height */
+		var keep = at, i, start = 0, end, moved, list, total, guard = 0;
 		height = window.innerHeight - foot.offsetHeight - 16;
 		var media = flow.querySelectorAll('img, video');
 		for (i = 0; i < media.length; i++) { media[i].style.maxHeight = (height - 20) + 'px'; }
@@ -62,24 +69,57 @@
 	function show() {
 		view.style.height = (ends[page] - starts[page]) + 'px';
 		flow.style.marginTop = -starts[page] + 'px';
-		count.textContent = menu ? '' : (page + 1) + ' of ' + starts.length;
+		count.textContent = menu || starts.length < 2 ? '' : (page + 1) + ' of ' + starts.length;
 		/* The first page already shows the headline */
 		document.getElementById('running').style.visibility = page > 0 && !menu ? 'visible' : 'hidden';
 		view.scrollTop = 0;
 		window.scrollTo(0, 0);
 	}
 
+	/* The first words on this page, so a new text size can find them again */
+	function firstWords() {
+		var walker = document.createTreeWalker(flow, 4, null, false), node, range = document.createRange(), i, rects;
+		var limit = flow.getBoundingClientRect().top + starts[page];
+		while ((node = walker.nextNode())) {
+			for (i = 0; i < node.nodeValue.length; i++) {
+				if (i === 0) {
+					range.selectNodeContents(node);
+					rects = range.getClientRects();
+					if (!rects.length || rects[rects.length - 1].bottom <= limit + 1) { break; }
+				}
+				range.setStart(node, i);
+				range.setEnd(node, i + 1);
+				rects = range.getClientRects();
+				if (rects.length && rects[0].top >= limit - 1) { return { node: node, offset: i }; }
+			}
+		}
+		return null;
+	}
+
 	function toggleMenu() {
+		if (!menu) { anchor = firstWords(); }
 		menu = !menu;
 		root.className = menu ? 'paged open' : 'paged';
 		menuButton.textContent = menu ? 'Back to reading' : 'Menu';
+		if (!menu && restyled) {
+			restyled = false;
+			if (anchor) {
+				var range = document.createRange();
+				range.setStart(anchor.node, anchor.offset);
+				range.setEnd(anchor.node, anchor.offset + 1);
+				at = Math.ceil(range.getBoundingClientRect().top - flow.getBoundingClientRect().top);
+			}
+			paginate();
+			try { history.replaceState(null, '', location.pathname + location.search + '#at=' + at); } catch (e) {}
+			return;
+		}
 		show();
 	}
 
 	function turn(step) {
 		var next = page + step;
 		if (next >= starts.length) { toggleMenu(); return; }	/* Past the end: offer the buttons */
-		if (next >= 0) { page = next; show(); }
+		if (next >= 0) { page = next; remember(); show(); }
 	}
 
 	/* Links and buttons keep working; anywhere else turns the page */
@@ -103,7 +143,7 @@
 		if (e.keyCode === 39 || e.keyCode === 34 || e.keyCode === 32) { e.preventDefault(); turn(1); }
 		if (e.keyCode === 37 || e.keyCode === 33) { e.preventDefault(); turn(-1); }
 	});
-	document.addEventListener('touchstart', function (e) { touch = e.touches[0]; touch = { x: touch.clientX, y: touch.clientY }; });
+	document.addEventListener('touchstart', function (e) { touch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; });
 	document.addEventListener('touchmove', function (e) { if (!menu) { e.preventDefault(); } }, { passive: false });
 	document.addEventListener('touchend', function (e) {
 		if (menu || !touch) { return; }
@@ -112,18 +152,67 @@
 		if (Math.abs(far) > 50) { e.preventDefault(); swiped = new Date().getTime(); turn(far < 0 ? 1 : -1); }
 	});
 
-	/* Marking or starring reloads the page: come back to the same place */
-	document.addEventListener('submit', function () {
-		try { sessionStorage.setItem(key, String(starts[page])); } catch (e) {}
+	/* Menu buttons (read, star, theme, labels) update in place: the menu stays open, nothing reloads */
+	var pressed = null, busy = false;
+	document.addEventListener('click', function (e) {
+		if (e.target.nodeName === 'BUTTON' && e.target.form) { pressed = e.target; }
+	}, true);
+
+	function stayOnReload() {
+		try {
+			sessionStorage.setItem(key, String(starts[page]));
+			if (menu) { sessionStorage.setItem(key + '_menu', '1'); }
+		} catch (e) {}
+	}
+
+	function refresh(html) {
+		var doc = document.implementation.createHTMLDocument('');
+		doc.documentElement.innerHTML = html;
+		if (!doc.getElementById('tools')) { throw new Error('Unexpected reply'); }	/* e.g. signed out */
+		document.getElementById('tools').innerHTML = doc.getElementById('tools').innerHTML;
+		document.getElementById('topbar').innerHTML = doc.getElementById('topbar').innerHTML;
+		var style = doc.querySelector('style').textContent;
+		if (document.querySelector('style').textContent !== style) { restyled = true; }
+		document.querySelector('style').textContent = style;
+	}
+
+	document.addEventListener('submit', function (e) {
+		var form = e.target, data = [], i, field, button = pressed, xhr;
+		if (!menu || !button || button.form !== form) { stayOnReload(); return; }
+		e.preventDefault();
+		if (busy) { return; }
+		busy = true;
+		for (i = 0; i < form.elements.length; i++) {
+			field = form.elements[i];
+			if (field.name && (field.nodeName !== 'BUTTON' || field === button)) {
+				data.push(encodeURIComponent(field.name) + '=' + encodeURIComponent(field.value));
+			}
+		}
+		function fail() { stayOnReload(); window.location.reload(); }
+		xhr = new XMLHttpRequest();
+		xhr.open('POST', form.getAttribute('action'));
+		xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+		xhr.onload = function () {
+			busy = false;
+			try { refresh(xhr.responseText); } catch (err) { fail(); }
+		};
+		xhr.onerror = fail;
+		xhr.send(data.join('&'));
 	});
 
 	try {
 		root.className = 'paged';
 		try {
-			starts = [Number(sessionStorage.getItem(key)) || 0];
+			at = Number(sessionStorage.getItem(key)) || 0;
 			sessionStorage.removeItem(key);
 		} catch (e) {}
+		var saved = /^#at=(\d+)$/.exec(location.hash);
+		if (saved) { at = Number(saved[1]); }
 		paginate();
+		window.einkReady = true;
+		try {
+			if (sessionStorage.getItem(key + '_menu')) { sessionStorage.removeItem(key + '_menu'); toggleMenu(); }
+		} catch (e) {}
 		window.addEventListener('load', paginate);
 		window.addEventListener('resize', paginate);
 		var images = flow.querySelectorAll('img');
