@@ -2,22 +2,25 @@
 include __DIR__ . '/_top.phtml';
 ['f' => $f, 'page' => $page, 'pages' => $pages, 'total' => $total] = $this->d;
 ?>
-<div class="bar">
-	<a class="btn" href="<?= $this->url('index') ?>">Home</a>
+<?php $per = $this->perPage(); ?>
+<div id="view"><div id="flow" data-first="<?= ($page - 1) * $per ?>" data-total="<?= $total ?>" data-mark="<?= $this->url('bulk', $f + ['p' => $page]) ?>"
+	data-prev="<?= $page > 1 ? $this->url('list', $f + ['p' => $page - 1], 'last') : '' ?>"
+	data-next="<?= $page < $pages ? $this->url('list', $f + ['p' => $page + 1]) : '' ?>">
+<div class="bar pb">
 	<?= $this->themeButton() ?>
-	<?php if (in_array($f['get'][0], ['a', 'c', 'f'], true) && $f['q'] === '') { ?>
+	<?php if (($f['get'] === 'today' || in_array($f['get'][0], ['a', 'c', 'f'], true)) && $f['q'] === '') { ?>
 	<a class="btn" href="<?= $this->url('list', ['show' => $f['show'] === 'all' ? 'unread' : 'all', 'fresh' => 1] + $f) ?>"><?= $f['show'] === 'all' ? 'Unread only' : 'Show all' ?></a>
 	<?php } ?>
 	<?php $sorts = ['new' => ['Newest', 'old'], 'old' => ['Oldest', 'az'], 'az' => ['A–Z', 'za'], 'za' => ['Z–A', 'new']]; ?>
 	<a class="btn" href="<?= $this->url('list', ['sort' => $sorts[$f['sort']][1], 'fresh' => 1] + $f) ?>">Sort: <?= $sorts[$f['sort']][0] ?></a>
 	<a class="btn" href="<?= $this->url('list', $f + ['fresh' => 1]) ?>">Refresh</a>
-</div>
-<h1><?= $this->d['heading'] ?></h1>
-<div class="meta"><?= $total ?> articles · page <?= $page ?> of <?= $pages ?></div>
-<?php if ($total === 0) { ?><p>Nothing to read here.</p><?php } ?>
+	</div>
+<h1 class="pb"><?= $this->d['heading'] ?></h1>
+<div class="meta pb"><?= $total ?> articles<span class="batchinfo"> · page <?= $page ?> of <?= $pages ?></span></div>
+<?php if ($total === 0) { ?><p class="pb">Nothing to read here.</p><?php } ?>
 <ul>
 <?php foreach ($this->d['items'] as $item) { ?>
-	<li id="e<?= $item->id() ?>" class="<?= $item->isRead() ? 'read' : 'unread' ?>">
+	<li id="e<?= $item->id() ?>" class="pb <?= $item->isRead() ? 'read' : 'unread' ?>">
 		<div class="row">
 			<div>
 				<a class="title" href="<?= $this->url('article', $f + ['id' => $item->id()]) ?>"><?= $item->title() ?></a>
@@ -31,7 +34,7 @@ include __DIR__ . '/_top.phtml';
 	</li>
 <?php } ?>
 </ul>
-<div class="bar">
+<div class="bar" id="batch">
 	<?php if ($page > 1) { ?><a class="btn" id="prevbatch" href="<?= $this->url('list', $f + ['p' => $page - 1]) ?>">Previous page</a><?php } ?>
 	<?php if ($page < $pages) { ?><a class="btn" id="nextbatch" href="<?= $this->url('list', $f + ['p' => $page + 1]) ?>">Next page</a><?php } ?>
 	<?php if ($total > 0) { ?>
@@ -45,4 +48,5 @@ include __DIR__ . '/_top.phtml';
 	<?php } ?>
 	<?php } ?>
 </div>
+<?php include __DIR__ . '/_foot.phtml'; ?>
 </body></html>

@@ -9,6 +9,9 @@ $pad = $this->s['layout'] === 'compact' ? 8 : 16;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<?php if ($this->s['mode'] === 'pages' && Minz_Request::actionName() !== 'search') { ?>
+<script src="<?= htmlspecialchars($this->script('early.js'), ENT_COMPAT, 'UTF-8', false) ?>"></script>
+<?php } ?>
 <title>E-Ink Reader</title>
 <style>
 html { background: <?= $bg ?>; }
@@ -21,8 +24,11 @@ a.btn, button { display: inline-block; margin: 0 6px 6px 0; font: bold 16px/20px
 a.on, button.on { background: <?= $fg ?>; color: <?= $bg ?>; }
 input[type=text], input[type=url] { font-size: 18px; padding: 10px; border: 2px solid <?= $fg ?>; background: <?= $bg ?>; color: <?= $fg ?>; max-width: 100%; margin: 0 6px 8px 0; }
 form { display: inline; margin: 0; }
-label.opt { display: inline-block; margin: 0 8px 8px 0; padding: 10px 14px 10px 10px; border: 2px solid <?= $fg ?>; border-radius: 22px; font: bold 17px/22px Helvetica, Arial, sans-serif; }
-label.opt input { width: 20px; height: 20px; margin: 0 8px 0 0; vertical-align: middle; }
+label.opt { position: relative; display: inline-block; margin: 0 8px 8px 0; font: bold 17px/22px Helvetica, Arial, sans-serif; }
+label.opt input { position: absolute; top: 0; left: 0; margin: 0; padding: 0; opacity: 0; width: 1px; height: 1px; }
+label.opt span { display: inline-block; padding: 10px 16px; border: 2px solid <?= $fg ?>; border-radius: 22px; }
+label.opt input:checked + span { background: <?= $fg ?>; color: <?= $bg ?>; }
+.menu h2.labels { border-top: 1px solid #888; padding-top: 16px; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { border-bottom: 1px solid #888; padding: <?= $pad ?>px 0 <?= $pad - 6 ?>px; }
 a.title { display: block; font-size: 1.1em; line-height: 1.3; text-decoration: none; }
@@ -34,7 +40,7 @@ li.read { font-style: italic; }
 .row .meta, .row .act { display: table-cell; vertical-align: middle; }
 .act { text-align: right; width: 165px; white-space: nowrap; }
 .menu a { display: block; padding: <?= $pad ?>px 0; border-bottom: 1px solid #888; text-decoration: none; }
-.menu span { float: right; font: bold 16px Helvetica, Arial, sans-serif; }
+.menu span { float: right; font: bold 16px/<?= (int)round($this->s['size'] * 1.55) ?>px Helvetica, Arial, sans-serif; }
 .body { line-height: 1.65; border-top: 1px solid <?= $fg ?>; margin-top: 14px; }
 blockquote { margin: 0; padding-left: 16px; border-left: 3px solid <?= $fg ?>; }
 img, video { max-width: 100%; height: auto; }
@@ -45,7 +51,8 @@ table { max-width: 100%; }
 @media (prefers-color-scheme: dark) {
 html, body { background: #000; color: #fff; }
 a { color: #fff; }
-h2, .bar, .body, blockquote, li.unread, .menu a, label.opt { border-color: #fff; }
+h2, .bar, .body, blockquote, li.unread, .menu a, label.opt span { border-color: #fff; }
+label.opt input:checked + span { background: #fff; color: #000; }
 .menu a { border-color: #888; }
 a.btn, button, input[type=text], input[type=url] { background: #000; color: #fff; border-color: #fff; }
 a.on, button.on { background: #fff; color: #000; }
@@ -58,7 +65,7 @@ html.paged #view { overflow: hidden; }
 html.paged #flow { overflow: hidden; padding-bottom: 8px; }
 html.paged h1 { margin-top: 4px; }
 #foot { display: none; }
-html.paged #foot { display: block; position: fixed; left: 0; right: 0; bottom: 0; padding: 6px 18px; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
+html.paged #foot { display: block; position: fixed; left: 0; right: 0; margin: 0 auto; max-width: <?= 40 * (int)$this->s['size'] ?>px; bottom: 0; padding: 6px 18px; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
 html.paged #menu { float: left; margin: 0; padding: 7px 14px; height: 38px; box-sizing: border-box; }
 html.paged #count { float: right; line-height: 38px; margin-left: 10px; }
 html.paged #running { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 38px; text-align: center; padding-left: 10px; visibility: hidden; }
@@ -69,6 +76,26 @@ html.open #tools { display: block; }
 html.open #foot { background: <?= $bg ?>; }
 <?php if ($this->s['theme'] === 'auto') { ?>
 @media (prefers-color-scheme: dark) { html.open #foot { background: #000; } }
+<?php } ?>
+.pagedonly { display: none; }
+html.paged .pagedonly { display: inline; }
+html.paged #batch, html.paged .tophome, html.paged .batchinfo { display: none; }
+html.paged .pb { overflow: hidden; }
+html.paged .menu a.pb { display: block; }
+body { padding-bottom: 80px; }
+html.paged body { padding-bottom: 0; }
+html.paged.open body { padding-bottom: 80px; }
+#foot.listfoot { display: block; position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: <?= 40 * (int)$this->s['size'] ?>px; padding: 6px 18px; background: <?= $bg ?>; font: 15px Helvetica, Arial, sans-serif; text-align: right; }
+#foot.listfoot a.btn, #foot.listfoot button { margin: 0; padding: 7px 10px; font-size: 14px; height: 38px; box-sizing: border-box; }
+#foot.listfoot a.home { float: left; }
+#foot .marks { display: none; }
+html.paged #foot .marks { display: block; text-align: center; white-space: nowrap; }
+#foot #nav { float: right; white-space: nowrap; }
+html:not(.paged) #foot #nav { display: none; }
+#range { display: inline-block; line-height: 38px; margin: 0 4px; font-size: 13px; }
+@media (max-width: 470px) { #foot.listfoot { padding-left: 8px; padding-right: 8px; } #foot.listfoot a.btn, #foot.listfoot button { padding: 7px 6px; font-size: 13px; } #nav.withmarks #range, #foot.listfoot strong { display: none; } }
+<?php if ($this->s['theme'] === 'auto') { ?>
+@media (prefers-color-scheme: dark) { #foot.listfoot { background: #000; } }
 <?php } ?>
 </style>
 </head>

@@ -1,18 +1,20 @@
 <?php /** @var FreshExtension_EInkView $this */ include __DIR__ . '/_top.phtml'; ?>
-<div class="bar"><?= $this->themeButton() ?></div>
-<h1>Reader</h1>
+<div id="view"><div id="flow">
+<div class="bar pb"><?= $this->themeButton() ?></div>
+<h1 class="pb">E-Ink Reader</h1>
 <div class="menu">
-	<a href="<?= $this->url('list', ['get' => 'today', 'fresh' => 1]) ?>">Posted today</a>
-	<a href="<?= $this->url('list', ['get' => 'a', 'fresh' => 1]) ?>">Unread</a>
-	<a href="<?= $this->url('list', ['get' => 's', 'fresh' => 1]) ?>">★ Starred</a>
-	<a href="<?= $this->url('search') ?>">Search</a>
-	<a href="<?= $this->url('feeds') ?>">Feeds</a>
-	<a href="<?= $this->url('settings') ?>">Settings</a>
+	<a class="pb" href="<?= $this->url('list', ['get' => 'today', 'fresh' => 1]) ?>"><span><?= $this->d['counts']['today'] > 0 ? $this->d['counts']['todayUnread'] . ' of ' . $this->d['counts']['today'] . ' unread' : '0' ?></span>Posted today</a>
+	<a class="pb" href="<?= $this->url('list', ['get' => 'a', 'fresh' => 1]) ?>"><span><?= $this->d['counts']['unread'] ?></span>Unread</a>
+	<a class="pb" href="<?= $this->url('list', ['get' => 's', 'fresh' => 1]) ?>"><span><?= $this->d['counts']['starred'] ?></span>★ Starred</a>
+	<a class="pb" href="<?= $this->url('search') ?>">Search</a>
+	<a class="pb" href="<?= $this->url('feeds') ?>">Feeds</a>
+	<a class="pb" href="<?= $this->url('settings') ?>">Settings</a>
 <?php if ($this->d['labels'] !== []) { ?>
-	<h2>Labels</h2>
+	<h2 class="pb labels">Labels</h2>
 	<?php foreach ($this->d['labels'] as $label) { ?>
-	<a href="<?= $this->url('list', ['get' => 'l_' . $label->id(), 'fresh' => 1]) ?>"><?= $label->name() ?></a>
+	<a class="pb" href="<?= $this->url('list', ['get' => 'l_' . $label->id(), 'fresh' => 1]) ?>"><?= $label->name() ?></a>
 	<?php } ?>
 <?php } ?>
 </div>
+<?php include __DIR__ . '/_foot.phtml'; ?>
 </body></html>

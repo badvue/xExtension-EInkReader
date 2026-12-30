@@ -12,7 +12,7 @@ $forward = $next === '' ? '' : '<a class="btn" href="' . $this->url('article', $
 <div id="view"><div id="flow">
 <h1><?= $entry->title() ?></h1>
 <?php $source = $entry->feed() === null ? '' : '<a href="' . $this->url('list', ['get' => 'f_' . $entry->feedId(), 'show' => 'all', 'fresh' => 1]) . '"><strong>' . $entry->feed()->name() . '</strong></a>'; ?>
-<div class="meta"><?= implode(' · ', array_filter([implode(', ', $entry->authors()), $source, $this->day($entry)])) ?></div>
+<div class="meta"><?= implode(' · ', array_filter([$source, implode(', ', $entry->authors()), $this->day($entry)])) ?></div>
 <div class="body"><?= $this->body($entry) ?></div>
 </div></div>
 <div id="tools">
@@ -21,6 +21,11 @@ $forward = $next === '' ? '' : '<a class="btn" href="' . $this->url('article', $
 	<?php if ($prev !== '') { ?><a class="btn" href="<?= $this->url('article', $f + ['id' => $prev]) ?>">‹ Previous article</a><?php } ?>
 	<?= $forward . $toggles . $this->themeButton() ?>
 </div>
+<?= $this->form('text', $f + ['id' => $entry->id()]) ?>
+	<div style="height: 10px"></div>
+	<strong>Text</strong> <button name="do" value="smaller">A−</button><button name="do" value="larger">A+</button>
+	<?php foreach (['serif' => 'Serif', 'sans' => 'Sans'] as $font => $label) { ?><button class="<?= $this->s['font'] === $font ? 'on' : '' ?>" name="do" value="<?= $font ?>"><?= $label ?></button><?php } ?>
+</form>
 <h2 id="labels">Labels</h2>
 <?= $this->form('set', $f) ?><input type="hidden" name="id" value="<?= $entry->id() ?>"><input type="hidden" name="back" value="article">
 <?php foreach ($this->d['labels'] as $label) { ?>

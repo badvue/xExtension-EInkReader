@@ -1,0 +1,24 @@
+<?php /** @var FreshExtension_EInkView $this */
+$screen = Minz_Request::actionName(); ?>
+</div></div>
+<?php if ($screen !== 'index' || $this->s['mode'] === 'pages') { ?>
+<div id="foot" class="listfoot">
+<?php if ($screen !== 'index') { ?><a class="btn home" href="<?= $this->url('index') ?>">Home</a><?php } ?>
+	<?php if ($this->s['mode'] === 'pages') { ?>
+<span class="pagedonly<?= $screen === 'list' ? ' withmarks' : '' ?>" id="nav"><button type="button" id="prev">‹</button> <span id="range"></span> <button type="button" id="next">›</button></span>
+<?php } ?>
+<?php if ($screen === 'list' && $this->d['total'] > 0) { $f = $this->d['f']; $p = $this->d['page']; ?>
+	<span class="marks">
+	<?php if ($this->d['confirm']) { ?>
+		<strong>All <?= $this->d['total'] ?> read?</strong>
+		<?= $this->form('bulk', $f) ?><button class="on" name="do" value="all">Yes</button></form>
+		<a class="btn" href="<?= $this->url('list', $f + ['p' => $p]) ?>">No</a>
+	<?php } else { ?>
+		<button type="button" id="mark">Page read</button>
+		<a class="btn" id="markall" href="<?= $this->url('list', $f + ['p' => $p, 'confirm' => 1]) ?>">All read…</a>
+	<?php } ?>
+	</span>
+<?php } ?>
+</div>
+<?php } ?>
+<script src="<?= htmlspecialchars($this->script('list.js'), ENT_COMPAT, 'UTF-8', false) ?>"></script>
