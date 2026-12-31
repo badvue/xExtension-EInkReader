@@ -13,7 +13,8 @@ A [FreshRSS](https://github.com/FreshRSS/FreshRSS) extension that gives e-ink we
 - Previous and next article, star, and labels
 - Tap a publication name to see its articles
 - Fetch new articles, subscribe and unsubscribe
-- Article lists and articles can turn as pages; text size and font are in the article menu. Read articles as pages (tap or swipe to turn) or as a scrolling page
+- Pages mode (tap or swipe to turn articles; lists, Feeds, Settings and Home turn as pages too) or Scroll mode
+- Text size and font buttons in the article menu
 - Estimated reading time in lists, and the publication and title at the foot of each page
 - Search, including quoted phrases
 - Settings for text size, articles per page, spacing, images, mark-on-open, default order, reading mode, serif or sans serif font and theme (auto, light or dark; auto follows the device where the browser reports it)
@@ -62,7 +63,7 @@ clean interface designed for Kindle and other e-ink browsers.
 
 ## Reading in pages
 
-Tap the right side of the screen for the next page and the left third for the previous one. Tap near the top, or **Menu**, for the buttons and labels. Choose **Scroll** under Settings to turn this off.
+Tap the right side of the screen for the next page and the left third for the previous one. Tap near the top, or **Menu**, for the buttons and labels. On the last page, **Next article** takes you straight on. Choose **Scroll** under Settings to turn pages off.
 
 ## Notes
 

@@ -2,7 +2,7 @@
 	"name": "E-Ink Reader",
 	"author": "Samuel Fehling",
 	"description": "A simple, no-JavaScript reader for the Kindle browser and other e-ink browsers. Open ?c=eink",
-	"version": "2.7.4",
+	"version": "2.8.0",
 	"entrypoint": "EInkReader",
 	"type": "system"
 }
