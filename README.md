@@ -26,31 +26,31 @@ clean interface designed for Kindle and other e-ink browsers.
 
 <table>
   <tr>
-    <td align="center">
+    <td align="center" width="50%">
       <strong>Home</strong><br><br>
-      <img src="assets/Home.png" width="300" alt="E-Ink Reader home screen">
+      <img src="assets/Home.png" width="300" height="400" alt="E-Ink Reader home screen">
       <br><br>
-      <em>Quick access to unread articles, starred items, feeds and search.</em>
+      <em>Quick access to articles, feeds & search</em>
     </td>
-    <td align="center">
+    <td align="center" width="50%">
       <strong>Article List</strong><br><br>
-      <img src="assets/Article-List.png" width="300" alt="E-Ink Reader article list">
+      <img src="assets/Article-List.png" width="300" height="400" alt="E-Ink Reader article list">
       <br><br>
-      <em>Browse feeds and find something to read.</em>
+      <em>Browse feeds and find something to read</em>
     </td>
   </tr>
   <tr>
-    <td align="center">
+    <td align="center" width="50%">
       <strong>Reading View</strong><br><br>
-      <img src="assets/Article.png" width="300" alt="E-Ink Reader reading view">
+      <img src="assets/Article.png" width="300" height="400" alt="E-Ink Reader reading view">
       <br><br>
-      <em>Distraction-free reading with article navigation.</em>
+      <em>Distraction-free reading</em>
     </td>
-    <td align="center">
+    <td align="center" width="50%">
       <strong>Settings</strong><br><br>
-      <img src="assets/Settings.png" width="300" alt="E-Ink Reader settings">
+      <img src="assets/Settings.png" width="300" height="400" alt="E-Ink Reader settings">
       <br><br>
-      <em>Customize the reading experience.</em>
+      <em>Customize the reading experience</em>
     </td>
   </tr>
 </table>
