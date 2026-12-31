@@ -387,7 +387,7 @@ final class FreshExtension_eink_Controller extends FreshRSS_ActionController {
 			$this->view->d = ['choices' => self::CHOICES, 'saved' => Minz_Request::paramBoolean('saved')];
 			return;
 		}
-		$new = [];
+		$new = $this->view->s;	// Anything not sent stays as it was
 		foreach (self::CHOICES as $key => $allowed) {
 			$value = $this->text($key);
 			foreach ($allowed as $option) {
