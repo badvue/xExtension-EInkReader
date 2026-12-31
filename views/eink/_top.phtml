@@ -97,6 +97,9 @@ html:not(.paged) #foot #nav { display: none; }
 <?php if ($this->s['theme'] === 'auto') { ?>
 @media (prefers-color-scheme: dark) { #foot.listfoot { background: #000; } }
 <?php } ?>
+#nextfoot { display: none; }
+html.paged #nextfoot { width: 10em; margin: 0 auto; padding: 7px 10px; height: 38px; box-sizing: border-box; text-align: center; }
+html.open #nextfoot { visibility: hidden; }
 </style>
 </head>
 <body>
