@@ -71,7 +71,11 @@
 		flow.style.marginTop = -starts[page] + 'px';
 		count.textContent = menu || starts.length < 2 ? '' : (page + 1) + ' of ' + starts.length;
 		/* The first page already shows the headline */
-		document.getElementById('running').style.visibility = page > 0 && !menu ? 'visible' : 'hidden';
+		var running = document.getElementById('running'), next = document.getElementById('nextfoot');
+		var end = !!next && !menu && page === starts.length - 1;
+		running.style.visibility = page > 0 && !menu ? 'visible' : 'hidden';
+		running.style.display = end ? 'none' : '';
+		if (next) { next.style.display = end ? 'block' : 'none'; }
 		view.scrollTop = 0;
 		window.scrollTo(0, 0);
 	}
@@ -79,18 +83,25 @@
 	/* The first words on this page, so a new text size can find them again */
 	function firstWords() {
 		var walker = document.createTreeWalker(flow, 4, null, false), node, range = document.createRange(), i, rects;
-		var limit = flow.getBoundingClientRect().top + starts[page];
+		var limit = flow.getBoundingClientRect().top + starts[page], low, high, mid, j;
+		function rect(n) {	/* Position of one letter; collapsed spaces have none */
+			range.setStart(node, n);
+			range.setEnd(node, n + 1);
+			return range.getClientRects()[0];
+		}
 		while ((node = walker.nextNode())) {
-			for (i = 0; i < node.nodeValue.length; i++) {
-				if (i === 0) {
-					range.selectNodeContents(node);
-					rects = range.getClientRects();
-					if (!rects.length || rects[rects.length - 1].bottom <= limit + 1) { break; }
-				}
-				range.setStart(node, i);
-				range.setEnd(node, i + 1);
-				rects = range.getClientRects();
-				if (rects.length && rects[0].top >= limit - 1) { return { node: node, offset: i }; }
+			range.selectNodeContents(node);
+			rects = range.getClientRects();
+			if (!rects.length || rects[rects.length - 1].bottom <= limit + 1) { continue; }
+			low = 0;
+			high = node.nodeValue.length - 1;
+			while (low < high) {
+				mid = (low + high) >> 1;
+				for (j = mid; j < high && !rect(j); j++) {}
+				if (rect(j) && rect(j).top >= limit - 1) { high = mid; } else { low = j + 1; }
+			}
+			for (i = low; i < node.nodeValue.length; i++) {
+				if (rect(i) && rect(i).top >= limit - 1) { return { node: node, offset: i }; }
 			}
 		}
 		return null;
